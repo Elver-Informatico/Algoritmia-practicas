@@ -343,7 +343,12 @@ def monte_carlo_diffusion_simulation(num_particles: int, num_steps: int) -> floa
     :param num_steps: Número de pasos por caminata.
     :return: Valor de la Distancia Cuadrática Media (R^2).
     """
-    pass
+    total_sq_distance = 0.0
+    for _ in range(num_particles):
+        _, _, distance = simulate_single_walk(num_steps)
+        total_sq_distance += distance ** 2
+
+    return total_sq_distance / num_particles
 
 # III.C Confinamiento y barreras absorbentes
 
