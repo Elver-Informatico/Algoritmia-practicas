@@ -282,7 +282,30 @@ def get_optimal_path(grid: list[list[int]]) -> tuple[int, list[tuple[int, int]]]
     :param grid: Matriz original de costes.
     :return: Tupla con el coste total mínimo y la lista de coordenadas (i, j) de la ruta.
     """
-    pass
+    min_cost, dp = min_path_dp(grid)
+    m = len(grid)
+    n = len(grid[0])
+
+    path: list[tuple[int, int]] = []
+    i = m - 1
+    j = n - 1
+
+    while i > 0 or j > 0:
+        path.append((i, j))
+        if i == 0:
+            j -= 1
+        elif j == 0:
+            i -= 1
+        else:
+            if dp[i - 1][j] <= dp[i][j - 1]:
+                i -= 1
+            else:
+                j -= 1
+
+    path.append((0, 0))
+    path.reverse()
+
+    return (min_cost, path)
 
 # =============================================================================
 # III. Simulación de Movimiento y Difusión mediante Caminata Aleatoria (Random Walk)
@@ -298,7 +321,16 @@ def simulate_single_walk(steps: int) -> tuple[float, float, float]:
     :param steps: Número de pasos a simular.
     :return: Tupla con la posición final (x, y) y la distancia euclidiana final al origen.
     """
-    pass
+    x = 0.0
+    y = 0.0
+
+    for _ in range(steps):
+        angle = random.uniform(0, 2 * math.pi)
+        x += math.cos(angle)
+        y += math.sin(angle)
+
+    distance = math.hypot(x, y)
+    return (x, y, distance)
 
 # III.B El enfoque de Monte Carlo y la Ley de Difusión
 
@@ -324,7 +356,20 @@ def simulate_particle_with_barrier(steps: int, max_radius: float) -> bool:
     :param max_radius: Radio límite de la barrera desde el origen.
     :return: True si la partícula cruza la barrera en algún paso, False en caso contrario.
     """
-    pass
+    x = 0.0
+    y = 0.0
+    max_radius_sq = max_radius ** 2
+
+    for _ in range(steps):
+        angle = random.uniform(0, 2 * math.pi)
+        x += math.cos(angle)
+        y += math.sin(angle)
+
+        # Comparamos distancias al cuadrado para evitar raíces cuadradas en cada iteración
+        if (x * x + y * y) > max_radius_sq:
+            return True
+
+    return False
 
 def calculate_escape_probability(num_particles: int, num_steps: int, max_radius: float) -> float:
     """
@@ -336,4 +381,12 @@ def calculate_escape_probability(num_particles: int, num_steps: int, max_radius:
     :param max_radius: Radio de la barrera absorbente.
     :return: Probabilidad de escape expresada en el intervalo [0.0, 1.0].
     """
-    pass
+    if num_particles <= 0:
+        return 0.0
+
+    escaped_count = 0
+    for _ in range(num_particles):
+        if simulate_particle_with_barrier(num_steps, max_radius):
+            escaped_count += 1
+
+    return escaped_count / num_particles
